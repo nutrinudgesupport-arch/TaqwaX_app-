@@ -4,8 +4,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
-    alias(libs.plugins.google.services)
-    alias(libs.plugins.firebase.crashlytics.plugin)
+    // alias(libs.plugins.google.services)
+    // alias(libs.plugins.firebase.crashlytics.plugin)
 }
 
 android {
@@ -90,7 +90,8 @@ android {
     }
 }
 
-dependencies {`n    implementation("androidx.compose.ui:ui-text-google-fonts:1.6.0")
+dependencies {
+    implementation("androidx.compose.ui:ui-text-google-fonts:1.6.0")
     // Desugaring
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
@@ -139,8 +140,8 @@ dependencies {`n    implementation("androidx.compose.ui:ui-text-google-fonts:1.6
     implementation(libs.work.runtime)
 
     // Firebase
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.bundles.firebase)
+    // implementation(platform(libs.firebase.bom))
+    // implementation(libs.bundles.firebase)
 
     // Billing
     implementation(libs.billing)

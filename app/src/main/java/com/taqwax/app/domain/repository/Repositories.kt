@@ -64,16 +64,6 @@ interface UserRepository {
     suspend fun setOnboardingComplete()
 }
 
-/**
- * Repository for accountability partners
- */
-interface AccountabilityRepository {
-    fun getPartner(): Flow<AccountabilityPartner?>
-    suspend fun invitePartner(email: String): Result<String>
-    suspend fun acceptInvite(inviteCode: String): Result<AccountabilityPartner>
-    suspend fun removePartner(): Result<Unit>
-    suspend fun notifyPartner(event: String, details: String): Result<Unit>
-}
 
 /**
  * Repository for DNS blocklist management

@@ -35,13 +35,17 @@ class ProtectionRepositoryImpl @Inject constructor(
 
     override fun getProtectionStats(): Flow<ProtectionStats> =
         combine(
-            dataStore.daysProtected,
-            dataStore.sitesBlocked,
-            dataStore.appsBlocked,
-            dataStore.urgesDefeated,
-            dataStore.currentStreak,
-            dataStore.longestStreak
-        ) { days, sites, apps, urges, current, longest ->
+            combine(
+                dataStore.daysProtected,
+                dataStore.sitesBlocked,
+                dataStore.appsBlocked
+            ) { d, s, a -> Triple(d, s, a) },
+            combine(
+                dataStore.urgesDefeated,
+                dataStore.currentStreak,
+                dataStore.longestStreak
+            ) { u, c, l -> Triple(u, c, l) }
+        ) { (days, sites, apps), (urges, current, longest) ->
             ProtectionStats(days, sites, apps, urges, current, longest)
         }
 
