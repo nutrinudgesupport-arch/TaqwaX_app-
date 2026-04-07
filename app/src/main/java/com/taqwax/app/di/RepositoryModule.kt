@@ -41,4 +41,24 @@ abstract class RepositoryModule {
     abstract fun bindBillingRepository(
         impl: com.taqwax.app.data.repository.BillingRepositoryImpl
     ): com.taqwax.app.domain.repository.BillingRepository
+
+    @Binds
+    abstract fun bindNightLockRepository(
+        impl: com.taqwax.app.data.repository.NightLockRepositoryImpl
+    ): com.taqwax.app.domain.repository.NightLockRepository
+
+    @Binds
+    abstract fun bindUninstallRepository(
+        impl: com.taqwax.app.data.repository.UninstallRepositoryImpl
+    ): com.taqwax.app.domain.repository.UninstallRepository
+
+    @Binds
+    abstract fun bindUserRepository(
+        impl: com.taqwax.app.data.repository.UserRepositoryImpl
+    ): com.taqwax.app.domain.repository.UserRepository
+
+    @Binds
+    abstract fun bindPreferencesRepository(
+        impl: com.taqwax.app.data.repository.PreferencesRepositoryImpl
+    ): com.taqwax.app.domain.repository.PreferencesRepository
 }

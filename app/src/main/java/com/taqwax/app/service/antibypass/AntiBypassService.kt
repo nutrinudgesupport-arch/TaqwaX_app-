@@ -48,11 +48,32 @@ class AntiBypassService : Service() {
 
     private fun monitorIntegrity() {
         scope.launch {
+            val devicePolicyManager = getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
+            val componentName = android.content.ComponentName(this@AntiBypassService, com.taqwax.app.receiver.TaqwaDeviceAdminReceiver::class.java)
+            val accessibilityManager = getSystemService(Context.ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager
+
+            var wasCompromised = false
+
             while(true) {
-                // Periodically check if VPN and Accessibility are active
-                // In a production scenario, we verify component enablement 
-                // and if tampering is detected, we log it.
-                delay(60000) // Check every minute
+                val isAdminActive = devicePolicyManager.isAdminActive(componentName)
+                val isAccessibilityEnabled = accessibilityManager.isEnabled
+
+                if (!isAdminActive || !isAccessibilityEnabled) {
+                    if (!wasCompromised) {
+                        wasCompromised = true
+                        val reason = mutableListOf<String>()
+                        if (!isAdminActive) reason.add("Device Admin Disabled")
+                        if (!isAccessibilityEnabled) reason.add("Accessibility Disabled")
+                        val violation = reason.joinToString(" and ")
+                        
+                        Timber.e("Integrity compromised: $violation")
+                        accountabilityRepo.notifyPartnerOfBypass(violation)
+                    }
+                } else {
+                    wasCompromised = false // Reset if they re-enable
+                }
+                
+                delay(10000) // Check aggressively every 10 seconds
             }
         }
     }
