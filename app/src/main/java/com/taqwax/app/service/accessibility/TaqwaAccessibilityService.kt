@@ -74,21 +74,52 @@ class TaqwaAccessibilityService : AccessibilityService() {
                 }
             }
 
-            // 3. Scan Browsers for URLs
-            if (packageName == "com.android.chrome" || packageName == "com.sec.android.app.sbrowser") {
-                val nodeInfo = event.source ?: return
-                // Find address bar
-                val urlNodes = nodeInfo.findAccessibilityNodeInfosByViewId("com.android.chrome:id/url_bar")
-                if (urlNodes.isNotEmpty()) {
-                    val url = urlNodes[0].text?.toString() ?: ""
+            // 3. Scan Universal Browsers for URLs (Heuristic DOM Crawler)
+            val browsablePackages = setOf(
+                "com.android.chrome", "com.sec.android.app.sbrowser", "org.mozilla.firefox",
+                "com.opera.browser", "com.brave.browser", "com.duckduckgo.mobile.android",
+                "com.microsoft.emmx", "com.UCMobile.intl"
+            )
+            
+            if (browsablePackages.contains(packageName) || packageName.contains("browser") || packageName.contains("search")) {
+                val nodeInfo = rootInActiveWindow ?: event.source ?: return
+                
+                // Recursively extract text from the DOM to confidently find the active URL
+                val extractedUrls = extractUrlsFromNode(nodeInfo)
+                
+                for (url in extractedUrls) {
+                    val normalized = url.lowercase()
                     // Very basic URL checking - in production we match against Local Blocklist DB
-                    if (url.contains("porn") || url.contains("adult") || url.contains("xxx")) {
-                        Timber.w("Blocked website detected via URL bar: $url")
+                    if (normalized.contains("porn") || normalized.contains("adult") || normalized.contains("xxx") || normalized.contains("sex")) {
+                        Timber.w("Blocked website detected via Universal Heuristics: $url")
                         blockApp(packageName)
+                        return
                     }
                 }
             }
         }
+    }
+
+    private fun extractUrlsFromNode(node: android.view.accessibility.AccessibilityNodeInfo?): List<String> {
+        if (node == null) return emptyList()
+        val urls = mutableListOf<String>()
+        
+        // Check if node is heavily likely to be an address bar or contains a loaded URL
+        val text = node.text?.toString()
+        val contentDesc = node.contentDescription?.toString()
+        val viewId = node.viewIdResourceName?.lowercase() ?: ""
+        
+        if (text != null && text.contains(".")) {
+            if (node.isEditable || viewId.contains("url") || viewId.contains("address") || viewId.contains("browser")) {
+                urls.add(text)
+            }
+        }
+        
+        // Recurse children
+        for (i in 0 until node.childCount) {
+            urls.addAll(extractUrlsFromNode(node.getChild(i)))
+        }
+        return urls
     }
 
     private fun blockApp(packageName: String) {
