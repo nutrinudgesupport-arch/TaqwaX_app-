@@ -7,6 +7,9 @@ import android.os.Build
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -15,6 +18,9 @@ class TaqwaXApp : Application(), Configuration.Provider {
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject
+    lateinit var blocklistRepo: com.taqwax.app.domain.repository.BlocklistRepository
 
     override fun onCreate() {
         super.onCreate()
@@ -26,6 +32,11 @@ class TaqwaXApp : Application(), Configuration.Provider {
 
         // Create notification channels
         createNotificationChannels()
+
+        // Init strict offline protection baselines
+        CoroutineScope(Dispatchers.IO).launch {
+            blocklistRepo.updateBlocklist()
+        }
     }
 
     override val workManagerConfiguration: Configuration
