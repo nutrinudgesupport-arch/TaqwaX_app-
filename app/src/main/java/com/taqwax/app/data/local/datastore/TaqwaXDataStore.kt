@@ -61,6 +61,9 @@ class TaqwaXDataStore @Inject constructor(
         val USER_UID = stringPreferencesKey("user_uid")
         val USER_NAME = stringPreferencesKey("user_name")
         val USER_EMAIL = stringPreferencesKey("user_email")
+        
+        // Accountability
+        val PARTNER_PHONE = stringPreferencesKey("partner_phone")
 
         // Uninstall
         val UNINSTALL_REQUESTED = booleanPreferencesKey("uninstall_requested")
@@ -207,6 +210,14 @@ class TaqwaXDataStore @Inject constructor(
 
     val uninstallExpiresAt: Flow<Long> = getFlow(Keys.UNINSTALL_EXPIRES_AT, 0L)
     suspend fun setUninstallExpiresAt(value: Long) = setValue(Keys.UNINSTALL_EXPIRES_AT, value)
+
+    // ═══════════════════════════════════════
+    // ACCOUNTABILITY
+    // ═══════════════════════════════════════
+    val partnerPhoneFlow: Flow<String> = getFlow(Keys.PARTNER_PHONE, "")
+    suspend fun setPartnerPhone(value: String) = setValue(Keys.PARTNER_PHONE, value)
+    
+    fun getPartnerPhone(): Flow<String?> = partnerPhoneFlow.map { if (it.isEmpty()) null else it }
 
     // ═══════════════════════════════════════
     // CLEAR ALL

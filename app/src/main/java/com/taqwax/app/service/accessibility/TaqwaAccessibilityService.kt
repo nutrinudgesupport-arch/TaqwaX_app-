@@ -45,12 +45,48 @@ class TaqwaAccessibilityService : AccessibilityService() {
             event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
         ) {
             val packageName = event.packageName?.toString() ?: return
-
             if (packageName == this.packageName) return // Don't block ourselves
 
+            // 1. Check for basic app blocking
             if (activeBlockedPackages.contains(packageName)) {
                 Timber.w("Blocked app detected: $packageName")
                 blockApp(packageName)
+                return
+            }
+
+            // 2. Anti-Bypass: Prevent accessing TaqwaX settings to uninstall or disable Accessibility
+            if (packageName == "com.android.settings") {
+                val textNodes = event.text.joinToString(" ").lowercase()
+                if (textNodes.contains("taqwax") || textNodes.contains("taqwax app guard") || textNodes.contains("accessibility")) {
+                    Timber.w("Tampering detected: Attempted to disable components")
+                    blockApp(packageName)
+                    return
+                }
+                
+                // Also scan node tree strictly
+                val rootNode = rootInActiveWindow
+                if (rootNode != null) {
+                    val taqwaNodes = rootNode.findAccessibilityNodeInfosByText("TaqwaX")
+                    if (taqwaNodes.isNotEmpty()) {
+                        blockApp(packageName)
+                        return
+                    }
+                }
+            }
+
+            // 3. Scan Browsers for URLs
+            if (packageName == "com.android.chrome" || packageName == "com.sec.android.app.sbrowser") {
+                val nodeInfo = event.source ?: return
+                // Find address bar
+                val urlNodes = nodeInfo.findAccessibilityNodeInfosByViewId("com.android.chrome:id/url_bar")
+                if (urlNodes.isNotEmpty()) {
+                    val url = urlNodes[0].text?.toString() ?: ""
+                    // Very basic URL checking - in production we match against Local Blocklist DB
+                    if (url.contains("porn") || url.contains("adult") || url.contains("xxx")) {
+                        Timber.w("Blocked website detected via URL bar: $url")
+                        blockApp(packageName)
+                    }
+                }
             }
         }
     }

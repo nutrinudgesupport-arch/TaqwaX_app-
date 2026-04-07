@@ -150,11 +150,13 @@ class AiBlurService : Service() {
         }
     }
 
+    // Pre-allocate a single bitmap to reuse across frames to prevent OOM
+    private var reusableBitmap: Bitmap? = null
+
     private fun processFrames() {
         imageReader?.setOnImageAvailableListener({ reader ->
             val image = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
             
-            // Extract buffer to bitmap securely for non-blocking analysis
             val planes = image.planes
             val buffer = planes[0].buffer
             val pixelStride = planes[0].pixelStride
@@ -162,15 +164,22 @@ class AiBlurService : Service() {
             val rowPadding = rowStride - pixelStride * image.width
             val bitmapWidth = image.width + rowPadding / pixelStride
 
-            val bitmap = Bitmap.createBitmap(bitmapWidth, image.height, Bitmap.Config.ARGB_8888)
-            bitmap.copyPixelsFromBuffer(buffer)
+            // Allocate only once or when dimensions change
+            if (reusableBitmap == null || reusableBitmap?.width != bitmapWidth || reusableBitmap?.height != image.height) {
+                reusableBitmap?.recycle()
+                reusableBitmap = Bitmap.createBitmap(bitmapWidth, image.height, Bitmap.Config.ARGB_8888)
+            }
+            
+            reusableBitmap?.copyPixelsFromBuffer(buffer)
             image.close()
 
+            // Pass the reused bitmap into a thread-safe execution block
+            val snapshot = Bitmap.createBitmap(reusableBitmap!!)
+            
             // Run async to avoid blocking ImageReader pipe
             scope.launch {
-                // To avoid processing every single frame, we might skip some frames via timing,
-                // but for this implementation we assume GPU handles it smoothly.
-                val isNsfw = nsfwClassifier?.isNsfw(bitmap) == true
+                val isNsfw = nsfwClassifier?.isNsfw(snapshot) == true
+                snapshot.recycle() // Clean up the working snapshot
                 
                 withContext(Dispatchers.Main) {
                     if (isNsfw) showOverlay() else hideOverlay()

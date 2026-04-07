@@ -36,4 +36,9 @@ abstract class RepositoryModule {
     abstract fun bindAccountabilityRepository(
         impl: AccountabilityRepositoryImpl
     ): AccountabilityRepository
+
+    @Binds
+    abstract fun bindBillingRepository(
+        impl: com.taqwax.app.data.repository.BillingRepositoryImpl
+    ): com.taqwax.app.domain.repository.BillingRepository
 }
