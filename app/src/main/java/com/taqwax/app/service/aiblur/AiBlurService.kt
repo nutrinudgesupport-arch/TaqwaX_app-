@@ -19,6 +19,8 @@ import androidx.core.app.NotificationCompat
 import com.taqwax.app.MainActivity
 import com.taqwax.app.R
 import com.taqwax.app.TaqwaXApp
+import java.io.ByteArrayOutputStream
+import android.graphics.Bitmap
 import kotlinx.coroutines.*
 import timber.log.Timber
 
@@ -36,6 +38,8 @@ class AiBlurService : Service() {
     private var windowManager: WindowManager? = null
     private var blurOverlayView: android.view.View? = null
     private var isOverlayShowing = false
+    
+    private var nsfwClassifier: NsfwClassifierHelper? = null
 
     companion object {
         const val ACTION_START = "com.taqwax.app.START_AI_BLUR"
@@ -65,6 +69,9 @@ class AiBlurService : Service() {
     private fun startAiBlur(resultCode: Int, data: Intent) {
         Timber.d("Starting AI Blur Service...")
         startForeground(102, createNotification()) // Required for MediaProjection
+
+        // Initialize TFLite model safely
+        nsfwClassifier = NsfwClassifierHelper(this)
 
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         mediaProjection = mpm.getMediaProjection(resultCode, data)
@@ -147,20 +154,29 @@ class AiBlurService : Service() {
         imageReader?.setOnImageAvailableListener({ reader ->
             val image = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
             
-            // Extract buffer to bitmap here
-            // Note: In production, passing Bitmap to TFLite happens here.
-            scope.launch {
-                val isNsfw = runTfLiteModelMock()
-                if (isNsfw) showOverlay() else hideOverlay()
-            }
-            image.close()
-        }, null)
-    }
+            // Extract buffer to bitmap securely for non-blocking analysis
+            val planes = image.planes
+            val buffer = planes[0].buffer
+            val pixelStride = planes[0].pixelStride
+            val rowStride = planes[0].rowStride
+            val rowPadding = rowStride - pixelStride * image.width
+            val bitmapWidth = image.width + rowPadding / pixelStride
 
-    private suspend fun runTfLiteModelMock(): Boolean {
-        // TFLite Classifier logic (E.g. MobileNetV2 or custom NSFW model)
-        // Returning false currently to not crash or permanently blur
-        return false 
+            val bitmap = Bitmap.createBitmap(bitmapWidth, image.height, Bitmap.Config.ARGB_8888)
+            bitmap.copyPixelsFromBuffer(buffer)
+            image.close()
+
+            // Run async to avoid blocking ImageReader pipe
+            scope.launch {
+                // To avoid processing every single frame, we might skip some frames via timing,
+                // but for this implementation we assume GPU handles it smoothly.
+                val isNsfw = nsfwClassifier?.isNsfw(bitmap) == true
+                
+                withContext(Dispatchers.Main) {
+                    if (isNsfw) showOverlay() else hideOverlay()
+                }
+            }
+        }, null)
     }
 
     private fun stopAiBlur() {
@@ -191,5 +207,6 @@ class AiBlurService : Service() {
         super.onDestroy()
         stopAiBlur()
         scope.cancel()
+        nsfwClassifier?.close()
     }
 }
