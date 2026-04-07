@@ -21,10 +21,14 @@ class TaqwaAccessibilityService : AccessibilityService() {
     @Inject
     lateinit var appBlockingRepository: AppBlockingRepository
 
+    @Inject
+    lateinit var blocklistRepo: com.taqwax.app.domain.repository.BlocklistRepository
+
     private val job = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + job)
 
     private var activeBlockedPackages = setOf<String>()
+    private var lastUrlScanTime = 0L
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -82,18 +86,33 @@ class TaqwaAccessibilityService : AccessibilityService() {
             )
             
             if (browsablePackages.contains(packageName) || packageName.contains("browser") || packageName.contains("search")) {
+                val now = System.currentTimeMillis()
+                if (now - lastUrlScanTime < 1000L) return // Throttle DOM parsing to 1x per second to save battery
+                lastUrlScanTime = now
+                
                 val nodeInfo = rootInActiveWindow ?: event.source ?: return
                 
                 // Recursively extract text from the DOM to confidently find the active URL
                 val extractedUrls = extractUrlsFromNode(nodeInfo)
                 
-                for (url in extractedUrls) {
-                    val normalized = url.lowercase()
-                    // Very basic URL checking - in production we match against Local Blocklist DB
-                    if (normalized.contains("porn") || normalized.contains("adult") || normalized.contains("xxx") || normalized.contains("sex")) {
-                        Timber.w("Blocked website detected via Universal Heuristics: $url")
-                        blockApp(packageName)
-                        return
+                if (extractedUrls.isNotEmpty()) {
+                    // Offload intense SQL query to background IO thread
+                    scope.launch {
+                        for (url in extractedUrls) {
+                            val normalized = url.lowercase()
+                            
+                            // 1. Basic Heuristics
+                            val heuristicBlocked = normalized.contains("porn") || normalized.contains("adult") || normalized.contains("xxx") || normalized.contains("sex")
+                            
+                            // 2. Strict Offline Database O(1) Interceptor (Supabase Synced)
+                            val sqlBlocked = blocklistRepo.isDomainBlocked(normalized)
+                            
+                            if (heuristicBlocked || sqlBlocked) {
+                                Timber.w("Blocked website intercepted recursively. Heuristic: \$heuristicBlocked, SQL: \$sqlBlocked. URL: \$url")
+                                blockApp(packageName)
+                                break
+                            }
+                        }
                     }
                 }
             }

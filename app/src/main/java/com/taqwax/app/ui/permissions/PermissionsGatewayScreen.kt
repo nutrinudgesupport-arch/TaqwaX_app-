@@ -95,6 +95,18 @@ fun PermissionsGatewayScreen(
                 title = "Display Over Apps",
                 description = "Shows blocking screen when a restricted app is opened",
             ),
+            PermissionItem(
+                id = "device_admin",
+                icon = Icons.Rounded.Security,
+                title = "Device Administrator",
+                description = "Prevents circumventing protection during moments of weakness",
+            ),
+            PermissionItem(
+                id = "battery",
+                icon = Icons.Rounded.BatteryStd,
+                title = "Ignore Battery Optimizations",
+                description = "Critical for Xiaomi/Samsung devices to prevent the system from killing the blocker",
+            ),
         )
     }
 
@@ -179,6 +191,20 @@ fun PermissionsGatewayScreen(
                                     context.startActivity(intent)
                                     viewModel.markPermissionGranted("overlay")
                                 }
+                                "device_admin" -> {
+                                    val compName = android.content.ComponentName(context, "com.taqwax.app.receiver.TaqwaDeviceAdminReceiver")
+                                    val intent = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+                                        putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, compName)
+                                        putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Required to protect TaqwaX from unauthorized uninstallation.")
+                                    }
+                                    context.startActivity(intent)
+                                    viewModel.markPermissionGranted("device_admin")
+                                }
+                                "battery" -> {
+                                    val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                                    context.startActivity(intent)
+                                    viewModel.markPermissionGranted("battery")
+                                }
                             }
                         },
                     )
@@ -205,6 +231,35 @@ fun PermissionsGatewayScreen(
                     onAllPermissionsGranted()
                 },
             )
+
+            Spacer(Modifier.height(32.dp))
+            
+            // Limitation Disclaimer
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(DarkSurfaceElevated.copy(alpha = 0.5f))
+                    .border(1.dp, Coral600.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                    .padding(16.dp)
+            ) {
+                Column {
+                    Text(
+                        text = "⚠️ System Architecture Limitations",
+                        style = TaqwaXTheme.typography.titleSmall,
+                        color = Coral400,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "Please note: Android fundamentally prevents all third-party blockers from functioning if you surgically reboot your device into 'Safe Mode'." +
+                               " Certain Chinese OEMs (Xiaomi, Oppo, Huawei) may also silently force-stop operations if battery optimizations are not strictly disabled above.",
+                        style = TaqwaXTheme.typography.bodySmall,
+                        color = Neutral400,
+                        lineHeight = 18.sp
+                    )
+                }
+            }
 
             Spacer(Modifier.height(32.dp))
         }

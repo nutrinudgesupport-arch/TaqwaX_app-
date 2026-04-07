@@ -55,7 +55,7 @@ fun PremiumScreen(onBack: () -> Unit, onNavigateToAuth: () -> Unit) {
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Unlock complete peace of mind with our ultimate protection features.",
+                    text = "Claim your peace of mind with military-grade digital shielding.",
                     style = TaqwaXTheme.typography.bodyLarge,
                     color = Neutral400,
                     textAlign = TextAlign.Center
@@ -82,16 +82,30 @@ fun PremiumScreen(onBack: () -> Unit, onNavigateToAuth: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Yearly Plan", style = TaqwaXTheme.typography.titleMedium, color = Gold400)
-                        Text("$29.99 / year", style = TaqwaXTheme.typography.bodyMedium, color = Neutral300)
+                        Text("Annual Lifetime Shield", style = TaqwaXTheme.typography.titleMedium, color = Gold400, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        Text("$29.99 / year after 7 days", style = TaqwaXTheme.typography.bodySmall, color = Neutral300)
                     }
-                    Text("SAVE 50%", style = TaqwaXTheme.typography.labelLarge, color = Gold500, fontWeight = FontWeight.Bold)
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text("SAVE 50%", style = TaqwaXTheme.typography.labelLarge, color = Emerald400, fontWeight = FontWeight.ExtraBold)
+                        Text("$2.49 / mo", style = TaqwaXTheme.typography.bodySmall, color = Neutral400)
+                    }
                 }
+                
+                Spacer(Modifier.height(16.dp))
+                
+                Text(
+                    text = "Cancel anytime. No commitment.",
+                    style = TaqwaXTheme.typography.labelMedium,
+                    color = Neutral500,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center
+                )
                 
                 Spacer(Modifier.height(24.dp))
                 
                 TaqwaXPrimaryButton(
-                    text = "Start 1-Day Free Trial",
+                    text = "START 7-DAY FREE TRIAL",
                     onClick = onNavigateToAuth,
                     gradientColors = listOf(Gold600, Gold400)
                 )
