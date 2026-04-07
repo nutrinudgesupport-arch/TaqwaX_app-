@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="taqwa_primary">#FF0D7C5F</color>
+    <color name="taqwa_primary_dark">#FF064E3B</color>
+    <color name="taqwa_background">#FF0A0A0A</color>
+    <color name="taqwa_surface">#FF141414</color>
+    <color name="taqwa_on_surface">#FFF1F5F9</color>
+    <color name="taqwa_accent">#FFF59E0B</color>
+    <color name="taqwa_error">#FFEF4444</color>
+    <color name="taqwa_coral">#FFEF4444</color>
+    <color name="taqwa_white">#FFFFFFFF</color>
+    <color name="taqwa_black">#FF000000</color>
+</resources>

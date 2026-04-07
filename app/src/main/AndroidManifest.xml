@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ════════════════════════════════════════════════════════ -->
+    <!-- PERMISSIONS                                              -->
+    <!-- ════════════════════════════════════════════════════════ -->
+
+    <!-- Network & VPN -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Overlay (App blocking UI) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Query installed apps -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <!-- Usage stats (app usage tracking) -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Boot completed (restart services) -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Notifications -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Vibrate (urge mode haptics) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Wake lock (background processing) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Camera (AI image scanning) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- Schedule exact alarms (night lock) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- Billing -->
+    <uses-permission android:name="com.android.vending.BILLING" />
+
+    <!-- Request delete packages (uninstall delay) -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+
+    <!-- Ignore battery optimization -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+        android:name=".TaqwaXApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.TaqwaX"
+        android:networkSecurityConfig="@xml/network_security_config"
+        tools:targetApi="35">
+
+        <!-- ═══════════ MAIN ACTIVITY ═══════════ -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.TaqwaX.Splash"
+            android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ═══════════ APP BLOCKED OVERLAY ACTIVITY ═══════════ -->
+        <activity
+            android:name=".ui.blocked.AppBlockedActivity"
+            android:exported="false"
+            android:theme="@style/Theme.TaqwaX.Overlay"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleInstance"
+            android:noHistory="true" />
+
+        <!-- ═══════════ URGE MODE ACTIVITY ═══════════ -->
+        <activity
+            android:name=".ui.urgemode.UrgeModeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.TaqwaX"
+            android:launchMode="singleTask" />
+
+        <!-- ═══════════ VPN SERVICE ═══════════ -->
+        <service
+            android:name=".service.vpn.TaqwaVpnService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.net.VpnService.SUPPORTS_ALWAYS_ON"
+                android:value="true" />
+        </service>
+
+        <!-- ═══════════ ACCESSIBILITY SERVICE ═══════════ -->
+        <service
+            android:name=".service.accessibility.TaqwaAccessibilityService"
+            android:exported="false"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- ═══════════ ANTI-BYPASS FOREGROUND SERVICE ═══════════ -->
+        <service
+            android:name=".service.antibypass.AntiBypassService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <!-- ═══════════ AI BLUR MEDIA PROJECTION SERVICE ═══════════ -->
+        <service
+            android:name=".service.aiblur.AiBlurService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <!-- ═══════════ DEVICE ADMIN RECEIVER ═══════════ -->
+        <receiver
+            android:name=".receiver.TaqwaDeviceAdminReceiver"
+            android:exported="false"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_policies" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLE_REQUESTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ═══════════ BOOT RECEIVER ═══════════ -->
+        <receiver
+            android:name=".receiver.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ═══════════ PACKAGE CHANGE RECEIVER ═══════════ -->
+        <receiver
+            android:name=".receiver.PackageChangeReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_REMOVED" />
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ═══════════ NIGHT LOCK ALARM RECEIVER ═══════════ -->
+        <receiver
+            android:name=".receiver.NightLockReceiver"
+            android:exported="false" />
+
+        <!-- ═══════════ WORKMANAGER INITIALIZER ═══════════ -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+        <!-- ═══════════ FIREBASE ═══════════ -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/taqwa_primary" />
+
+    </application>
+
+</manifest>

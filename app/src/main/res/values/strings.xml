@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TaqwaX</string>
+    <string name="app_tagline">Your Digital Shield</string>
+
+    <!-- VPN -->
+    <string name="vpn_service_name">TaqwaX Protection</string>
+    <string name="vpn_notification_title">Protection Active</string>
+    <string name="vpn_notification_text">TaqwaX is filtering harmful content</string>
+
+    <!-- Accessibility -->
+    <string name="accessibility_service_label">TaqwaX App Guard</string>
+    <string name="accessibility_service_description">TaqwaX uses this service to detect and block restricted applications. This is essential for the app protection feature to work. No personal data is collected.</string>
+
+    <!-- Notifications -->
+    <string name="channel_protection">Protection Status</string>
+    <string name="channel_alerts">Security Alerts</string>
+    <string name="channel_night_lock">Night Lock</string>
+    <string name="channel_accountability">Accountability</string>
+
+    <!-- Home States -->
+    <string name="state_protected">Protected</string>
+    <string name="state_first_time">Set Up Protection</string>
+    <string name="state_temptation">Stay Strong</string>
+    <string name="state_weak">You Are Not Alone</string>
+
+    <!-- Urge Mode -->
+    <string name="urge_mode_title">Breathe</string>
+    <string name="urge_mode_subtitle">This moment will pass</string>
+    <string name="urge_timer_label">Take a deep breath…</string>
+
+    <!-- Night Lock -->
+    <string name="night_lock_title">Night Lock</string>
+    <string name="night_lock_subtitle">Schedule protection hours</string>
+    <string name="night_lock_active">Night Lock is active until %1$s</string>
+
+    <!-- Premium -->
+    <string name="premium_title">Serene Shield</string>
+    <string name="premium_subtitle">Unlock complete protection</string>
+    <string name="trial_banner">1 day free trial • Then premium</string>
+    <string name="monthly_plan">Monthly</string>
+    <string name="yearly_plan">Yearly</string>
+    <string name="monthly_price">$4.99/mo</string>
+    <string name="yearly_price">$29.99/yr</string>
+
+    <!-- App Blocking -->
+    <string name="app_blocked_title">This app is blocked</string>
+    <string name="app_blocked_message">TaqwaX is protecting you from distractions</string>
+    <string name="app_blocked_go_back">Go Back</string>
+
+    <!-- Accountability -->
+    <string name="accountability_title">Accountability Partner</string>
+    <string name="accountability_subtitle">Invite someone you trust</string>
+
+    <!-- Device Admin -->
+    <string name="device_admin_label">TaqwaX Protection Lock</string>
+    <string name="device_admin_description">Prevents unauthorized uninstallation during the 48-hour cooling period. This ensures your protection cannot be disabled impulsively.</string>
+
+    <!-- Uninstall Delay -->
+    <string name="uninstall_delay_title">48-Hour Cooling Period</string>
+    <string name="uninstall_delay_message">You have requested to uninstall TaqwaX. To prevent impulsive decisions, the app will be removed in 48 hours. You can cancel this anytime.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="terms_of_service">Terms of Service</string>
+
+    <!-- General -->
+    <string name="enable">Enable</string>
+    <string name="disable">Disable</string>
+    <string name="cancel">Cancel</string>
+    <string name="confirm">Confirm</string>
+    <string name="save">Save</string>
+    <string name="next">Next</string>
+    <string name="skip">Skip</string>
+    <string name="done">Done</string>
+    <string name="loading">Loading…</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="no_internet">No internet connection</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-policies>
+        <!-- Allows preventing forcefully uninstalls, screen limits, and policy enforcements -->
+        <force-lock />
+        <wipe-data /> <!-- Historically used to get higher priority admin -->
+        <disable-camera />
+    </uses-policies>
+</device-admin>

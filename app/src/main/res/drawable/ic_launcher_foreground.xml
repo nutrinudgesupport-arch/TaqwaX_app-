@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- White glowing shield outline -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,20 C42,20 28,26 24,28 C24,54 28,76 54,88 C80,76 84,54 84,28 C80,26 66,20 54,20 Z"
+        android:alpha="0.9" />
+
+    <!-- Inner dark shield -->
+    <path
+        android:fillColor="#003D2E"
+        android:pathData="M54,24 C44,24 32.5,28.5 29,30 C29,52 32.5,69.5 54,79.5 C75.5,69.5 79,52 79,30 C75.5,28.5 64,24 54,24 Z" />
+
+    <!-- Center crescent or minimalist element to signify faith/protection -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M54,34 C44,34 38,42 38,52 C38,62 44,70 54,70 C56,70 58,69 60,68 C54,67 48,60 48,52 C48,44 54,37 60,36 C58,35 56,34 54,34 Z" />
+        
+</vector>
